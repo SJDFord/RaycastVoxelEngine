@@ -368,7 +368,7 @@ void VoxelApp::loadGameObjects() {
   engine::Mesh test2Mesh = engine::createCubeMesh(position2, {1.0f, 0.65f, 0.0f}, true, true, true, true, true, true);
   engine::ModelMesh mm2;
   mm2.mesh = test2Mesh;
-  mm2.textureIndex = 19;
+  mm2.baseColorTextureSet = 19;
   mm2.meshMatrix = glm::mat4(1.0f);
   std::vector<engine::ModelMesh> pairs = {mm2};
   std::shared_ptr<engine::Model> testModel2 = std::make_shared<engine::Model>(_device, _physicalDevice, _oneTimeCommandSubmitter, pairs);

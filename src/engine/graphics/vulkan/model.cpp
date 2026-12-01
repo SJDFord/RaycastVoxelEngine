@@ -33,7 +33,7 @@ Model::Model(vk::Device device, vk::PhysicalDevice physicalDevice, engine::OneTi
       component.indexCount = indexCount;
     }
     Material material;
-    material.baseColorTextureSet = modelMesh.textureIndex;
+    material.baseColorTextureSet = modelMesh.baseColorTextureSet;
     component.material = material;
     component.meshMatrix = modelMesh.meshMatrix;
     _components.push_back(component);

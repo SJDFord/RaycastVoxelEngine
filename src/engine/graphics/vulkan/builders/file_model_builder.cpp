@@ -123,11 +123,11 @@ std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& 
           continue;
         }
 
-        auto modelMaterialIndex = modelMesh.textureIndex;
+        auto modelMaterialIndex = modelMesh.baseColorTextureSet;
         auto modelImageIndex = materialToImageMap[modelMaterialIndex];
         auto engineImageIndex = imageToEngineImageMap[modelImageIndex];
         
-        modelMesh.textureIndex = engineImageIndex;
+        modelMesh.baseColorTextureSet = engineImageIndex;
         flattenedMeshes.push_back(modelMesh);
       }
     }
@@ -258,7 +258,7 @@ ModelMesh FileModelBuilder::createMesh(const fastgltf::Asset& asset, fastgltf::m
   }
   ModelMesh modelMesh;
   modelMesh.mesh = engineMesh;
-  modelMesh.textureIndex = materialIndex;
+  modelMesh.baseColorTextureSet = materialIndex;
   modelMesh.meshMatrix = glm::make_mat4x4(nodeMatrix.data());
   
   return modelMesh;
