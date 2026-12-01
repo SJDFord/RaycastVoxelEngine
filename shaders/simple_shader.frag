@@ -38,6 +38,16 @@ layout(push_constant) uniform Push {
   mat4 modelMatrix;
   mat4 normalMatrix;
   int textureIndex;
+
+  float metallicFactor;               // Metallic property multiplier
+  float roughnessFactor;              // Surface roughness multiplier
+  int baseColorTextureSet;            // Texture binding index for base color (-1 = none)
+  int physicalDescriptorTextureSet;   // Texture binding for metallic/roughness
+  int normalTextureSet;               // Texture binding for normal maps
+  int occlusionTextureSet;            // Texture binding for ambient occlusion
+  int emissiveTextureSet;             // Texture binding for emissive maps
+  float alphaMask;                    // Alpha masking enable flag
+  float alphaMaskCutoff;              // Alpha cutoff threshold
 } push;
 
 /*
@@ -82,6 +92,6 @@ void main() {
   //outColor = texture(texSampler, texCoord2d);
 
   //outColor = vec4(0.5f);
-	outColor = texture(sampler2D(textures[push.textureIndex], samp), texCoord2d);
+	outColor = texture(sampler2D(textures[push.baseColorTextureSet], samp), texCoord2d);
   //outColor = texture(sampler2D(textures[perModel.textureIndex], texSampler), texCoord2d)
 }
