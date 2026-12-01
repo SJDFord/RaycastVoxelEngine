@@ -135,7 +135,7 @@ void Model::draw(vk::CommandBuffer commandBuffer, const vk::PipelineLayout& pipe
     push.normalMatrix = glm::mat4(normalMatrix); // GLM Mat 3 doesn't align correctly in Shader Push Constants for whatever reason
 
     push.baseColorTextureSet = component.textureIndex >= 0 ? component.textureIndex : 0;
-    push.textureIndex = component.textureIndex >= 0 ? component.textureIndex : 0;
+    //push.textureIndex = component.textureIndex >= 0 ? component.textureIndex : 0;
     if (_name == "helmet") {
       //push.textureIndex = 2;
       //std::println("Drawing component {} with texture {}", component.indexCount, push.textureIndex);

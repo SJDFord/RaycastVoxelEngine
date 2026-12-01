@@ -7,7 +7,7 @@ namespace engine {
 struct SimplePushConstantData {
   glm::mat4 modelMatrix{1.f};
   glm::mat4 normalMatrix{1.f};
-  int textureIndex;
+  //int textureIndex;
 
   //float4 baseColorFactor;             // Base color tint/multiplier
   float metallicFactor;               // Metallic property multiplier
