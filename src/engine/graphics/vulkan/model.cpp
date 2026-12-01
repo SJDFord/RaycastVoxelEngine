@@ -32,7 +32,9 @@ Model::Model(vk::Device device, vk::PhysicalDevice physicalDevice, engine::OneTi
       component.indexBufferIndex = _indexBuffers.size() - 1;
       component.indexCount = indexCount;
     }
-    component.textureIndex = modelMesh.textureIndex;
+    Material material;
+    material.baseColorTextureSet = modelMesh.textureIndex;
+    component.material = material;
     component.meshMatrix = modelMesh.meshMatrix;
     _components.push_back(component);
     
@@ -133,8 +135,7 @@ void Model::draw(vk::CommandBuffer commandBuffer, const vk::PipelineLayout& pipe
     engine::SimplePushConstantData push{};
     push.modelMatrix = modelMatrix * component.meshMatrix;
     push.normalMatrix = glm::mat4(normalMatrix); // GLM Mat 3 doesn't align correctly in Shader Push Constants for whatever reason
-
-    push.baseColorTextureSet = component.textureIndex >= 0 ? component.textureIndex : 0;
+    push.baseColorTextureSet = component.material.baseColorTextureSet >= 0 ? component.material.baseColorTextureSet : 0;
     //push.textureIndex = component.textureIndex >= 0 ? component.textureIndex : 0;
     if (_name == "helmet") {
       //push.textureIndex = 2;
