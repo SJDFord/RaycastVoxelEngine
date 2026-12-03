@@ -14,7 +14,7 @@ FileModelBuilder::~FileModelBuilder() {
 }
 
 
-std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& oneTimeCommandSubmitter, std::string filePath, ImageRegistry& imageRegistry) {
+std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& oneTimeCommandSubmitter, std::string filePath, ImageRegistry& imageRegistry, MaterialRegistry& materialRegistry) {
     if (!filePath.ends_with(".gltf")) {
         throw std::format_error("File types other than GLTF are not supported");
     }
@@ -68,61 +68,9 @@ std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& 
     */
 
     // TODO: Build and populate a 'Material Registry' and just have the model mesh reference a material ID instead, otherwise we end up with a lot of redundant info
-    std::map<int, int> materialToNormalImageMap = {};
-    std::map<int, int> materialToOcclusionImageMap = {};
-    std::map<int, int> materialToEmissiveImageMap = {};
-    std::map<int, int> materialToBaseColourImageMap = {};
-    std::map<int, int> materialToPhysicalDescriptorImageMap = {};
+    std::map<int, Material> materials;
     for (uint32_t i = 0; i < asset.materials.size(); i++) {
-      auto& material = asset.materials[i];
-
-      if (material.normalTexture.has_value()) {
-        auto& textureInfo = material.normalTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToNormalImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
-        } 
-      }
-
-      if (material.occlusionTexture.has_value()) {
-        auto& textureInfo = material.occlusionTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToOcclusionImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
-        }
-      }
-
-      if (material.emissiveTexture.has_value()) {
-        auto& textureInfo = material.emissiveTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToEmissiveImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
-        }
-      }
-
-      auto& pbrData = material.pbrData;
-      if (pbrData.baseColorTexture.has_value()) {
-        auto& textureInfo = pbrData.baseColorTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToBaseColourImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
-          std::println("Model {}: Mapped material index {} to base texture image index {}", _modelName, i, texture.imageIndex.value());
-        }
-      }
-
-      if (pbrData.metallicRoughnessTexture.has_value()) {
-        auto& textureInfo = pbrData.metallicRoughnessTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToPhysicalDescriptorImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
-          std::println("Model {}: Mapped material index {} to physical roughness texture image index {}", _modelName, i, texture.imageIndex.value());
-        }
-      }
+      materials[i] = createMaterial(asset, asset.materials[i], imageToEngineImageMap);
     }
 
     auto initialSceneIndex = asset.defaultScene.value_or(0);
@@ -164,17 +112,90 @@ std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& 
           continue;
         }
 
-        auto modelMaterialIndex = modelMesh.baseColorTextureSet;
-        modelMesh.normalTextureSet = materialToNormalImageMap.contains(modelMaterialIndex) ? materialToNormalImageMap[modelMaterialIndex] : -1;
-        modelMesh.occlusionTextureSet = materialToOcclusionImageMap.contains(modelMaterialIndex) ? materialToOcclusionImageMap[modelMaterialIndex] : -1;
-        modelMesh.emissiveTextureSet = materialToEmissiveImageMap.contains(modelMaterialIndex) ? materialToEmissiveImageMap[modelMaterialIndex] : -1;
-        modelMesh.baseColorTextureSet = materialToBaseColourImageMap.contains(modelMaterialIndex) ? materialToBaseColourImageMap[modelMaterialIndex] : -1;
-        modelMesh.physicalDescriptorTextureSet = materialToPhysicalDescriptorImageMap.contains(modelMaterialIndex) ? materialToPhysicalDescriptorImageMap[modelMaterialIndex] : -1;
+        auto modelMaterialIndex = modelMesh.materialIndex;
+
+        if (materials.contains(modelMaterialIndex)) {
+          modelMesh.material = materials[modelMaterialIndex];
+          /*
+          auto material = materials[modelMaterialIndex];
+          modelMesh.normalTextureSet = material
+          modelMesh.occlusionTextureSet = materialToOcclusionImageMap.contains(modelMaterialIndex) ? materialToOcclusionImageMap[modelMaterialIndex] : -1;
+          modelMesh.emissiveTextureSet = materialToEmissiveImageMap.contains(modelMaterialIndex) ? materialToEmissiveImageMap[modelMaterialIndex] : -1;
+          modelMesh.baseColorTextureSet = materialToBaseColourImageMap.contains(modelMaterialIndex) ? materialToBaseColourImageMap[modelMaterialIndex] : -1;
+          modelMesh.physicalDescriptorTextureSet = materialToPhysicalDescriptorImageMap.contains(modelMaterialIndex) ? materialToPhysicalDescriptorImageMap[modelMaterialIndex] : -1;
+          */
+        }
         flattenedMeshes.push_back(modelMesh);
       }
     }
 
     return std::make_unique<engine::Model>(_device, _physicalDevice, oneTimeCommandSubmitter, flattenedMeshes);
+}
+
+
+Material FileModelBuilder::createMaterial(const fastgltf::Asset& asset, const fastgltf::Material& gltfMaterial, std::map<int, int>& gltfImageToImageMap) {
+  Material material;
+  material.normalTextureSet = -1;
+  material.occlusionTextureSet = -1;
+  material.emissiveTextureSet = -1;
+  material.baseColorTextureSet = -1;
+  material.physicalDescriptorTextureSet = -1;
+
+
+  material.alphaMaskCutoff = gltfMaterial.alphaCutoff;
+  material.alphaMask = gltfMaterial.alphaMode == fastgltf::AlphaMode::Mask ? 1 : 0;
+  //fastgltf::AlphaMode::Blend;
+  //fastgltf::AlphaMode::Mask;
+  //fastgltf::AlphaMode::Opaque; 
+
+  if (gltfMaterial.normalTexture.has_value()) {
+    auto& textureInfo = gltfMaterial.normalTexture.value();
+    auto &texture = asset.textures[textureInfo.textureIndex];
+    if (texture.imageIndex.has_value()) {
+      material.normalTextureSet = gltfImageToImageMap[texture.imageIndex.value()];
+    } 
+  } 
+
+  if (gltfMaterial.occlusionTexture.has_value()) {
+    auto& textureInfo = gltfMaterial.occlusionTexture.value();
+    auto &texture = asset.textures[textureInfo.textureIndex];
+    if (texture.imageIndex.has_value()) {
+      material.occlusionTextureSet = gltfImageToImageMap[texture.imageIndex.value()];
+    }
+  }
+
+  if (gltfMaterial.emissiveTexture.has_value()) {
+    auto& textureInfo = gltfMaterial.emissiveTexture.value();
+    auto &texture = asset.textures[textureInfo.textureIndex];
+    if (texture.imageIndex.has_value()) {
+      material.emissiveTextureSet = gltfImageToImageMap[texture.imageIndex.value()];
+    }
+  } 
+
+  auto& pbrData = gltfMaterial.pbrData;
+
+  material.baseColorFactor = glm::make_vec4(pbrData.baseColorFactor.data());
+  if (pbrData.baseColorTexture.has_value()) {
+    auto& textureInfo = pbrData.baseColorTexture.value();
+    auto textureIndex = textureInfo.textureIndex;
+    auto &texture = asset.textures[textureIndex];
+    if (texture.imageIndex.has_value()) {
+      material.baseColorTextureSet = gltfImageToImageMap[texture.imageIndex.value()];
+   }
+  } 
+
+  material.metallicFactor = pbrData.metallicFactor;
+  
+  if (pbrData.metallicRoughnessTexture.has_value()) {
+    auto& textureInfo = pbrData.metallicRoughnessTexture.value();
+    auto textureIndex = textureInfo.textureIndex;
+    auto &texture = asset.textures[textureIndex];
+    if (texture.imageIndex.has_value()) {
+      material.physicalDescriptorTextureSet = gltfImageToImageMap[texture.imageIndex.value()];
+    }
+  }
+
+  return material;
 }
 
 std::vector<ModelMesh> FileModelBuilder::createMeshes(const fastgltf::Asset& asset, fastgltf::math::fmat4x4 nodeMatrix, const fastgltf::Mesh& mesh, OneTimeCommandSubmitter& oneTimeCommandSubmitter) {
@@ -300,7 +321,7 @@ ModelMesh FileModelBuilder::createMesh(const fastgltf::Asset& asset, fastgltf::m
   }
   ModelMesh modelMesh;
   modelMesh.mesh = engineMesh;
-  modelMesh.baseColorTextureSet = materialIndex;
+  modelMesh.materialIndex = materialIndex;
   modelMesh.meshMatrix = glm::make_mat4x4(nodeMatrix.data());
   
   return modelMesh;

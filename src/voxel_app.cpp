@@ -168,7 +168,7 @@ void VoxelApp::run() {
   
   auto skyboxGameObject = engine::GameObject::createGameObject();
   glm::vec3 position = {1.0f, 1.0f, 1.0f};
-  skyboxGameObject.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/cube.gltf", _skyboxImageRegistry);
+  skyboxGameObject.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/cube.gltf", _skyboxImageRegistry, _materialRegistry);
   skyboxGameObject.transform.translation = position;
   skyboxGameObject.transform.scale = {10.0f, 10.0f, 10.0f};
   engine::GameObject::Map skyboxObjects;
@@ -358,7 +358,7 @@ void VoxelApp::loadGameObjects() {
 
   auto testGameObject = engine::GameObject::createGameObject();
   glm::vec3 position = {1.0f, 1.0f, 1.0f};
-  testGameObject.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/cube.gltf", _imageRegistry);
+  testGameObject.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/cube.gltf", _imageRegistry, _materialRegistry);
   testGameObject.transform.translation = position;
   testGameObject.transform.scale = {0.2f, 0.2f, 0.2f};
   gameObjects.emplace(testGameObject.getId(), std::move(testGameObject));
@@ -368,7 +368,7 @@ void VoxelApp::loadGameObjects() {
   engine::Mesh test2Mesh = engine::createCubeMesh(position2, {1.0f, 0.65f, 0.0f}, true, true, true, true, true, true);
   engine::ModelMesh mm2;
   mm2.mesh = test2Mesh;
-  mm2.baseColorTextureSet = 19;
+  mm2.materialIndex = 0;
   mm2.meshMatrix = glm::mat4(1.0f);
   std::vector<engine::ModelMesh> pairs = {mm2};
   std::shared_ptr<engine::Model> testModel2 = std::make_shared<engine::Model>(_device, _physicalDevice, _oneTimeCommandSubmitter, pairs);
@@ -379,7 +379,7 @@ void VoxelApp::loadGameObjects() {
   
   auto testGameObject3 = engine::GameObject::createGameObject();
   glm::vec3 position3 = {-20.0f, 1.0f, -10.0f};
-  testGameObject3.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/chinesedragon.gltf", _imageRegistry);
+  testGameObject3.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/chinesedragon.gltf", _imageRegistry, _materialRegistry);
   testGameObject3.transform.translation = position3;
   testGameObject3.transform.scale = {1.0f, 1.0f, 1.0f};
   testGameObject3.transform.rotation = {-glm::pi<float>(), 0.0f, 0.0f};
@@ -388,7 +388,7 @@ void VoxelApp::loadGameObjects() {
 
   auto testGameObject4 = engine::GameObject::createGameObject();
   glm::vec3 position4 = {20.0f, 1.0f, -10.0f};
-  testGameObject4.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/oaktree.gltf", _imageRegistry);
+  testGameObject4.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/oaktree.gltf", _imageRegistry, _materialRegistry);
   testGameObject4.transform.translation = position4;
   testGameObject4.transform.scale = {10.0f, 10.0f, 10.0f};
   testGameObject4.transform.rotation = {-glm::pi<float>(), 0.0f, 0.0f};
@@ -396,7 +396,7 @@ void VoxelApp::loadGameObjects() {
 
   auto testGameObject5 = engine::GameObject::createGameObject();
   glm::vec3 position5 = {20.0f, 1.0f, -30.0f};
-  testGameObject5.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/FlightHelmet/glTF/FlightHelmet.gltf", _imageRegistry);
+  testGameObject5.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/FlightHelmet/glTF/FlightHelmet.gltf", _imageRegistry, _materialRegistry);
   testGameObject5.model->setName("helmet");
   testGameObject5.transform.translation = position5;
   testGameObject5.transform.scale = {4.0f, 4.0f, 4.0f};
@@ -417,7 +417,7 @@ void VoxelApp::loadGameObjects() {
   
   auto testGameObject7 = engine::GameObject::createGameObject();
   glm::vec3 position7 = {-20.0f, 2.0f, -30.0f};
-  testGameObject7.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/Sponza/glTF/Sponza.gltf", _imageRegistry);
+  testGameObject7.model = engine::FileModelBuilder(_device, _physicalDevice).build(_oneTimeCommandSubmitter, "../models/Sponza/glTF/Sponza.gltf", _imageRegistry, _materialRegistry);
   testGameObject7.transform.translation = position7;
   testGameObject7.transform.scale = {0.25f, 0.25f, 0.25f};
   testGameObject7.transform.rotation = {glm::pi<float>(), 0.0f, 0.0f};

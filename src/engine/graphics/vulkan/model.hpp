@@ -3,6 +3,7 @@
 #include "buffer.hpp"
 #include "../vertex.hpp"
 #include "../mesh.hpp"
+#include "material.hpp"
 #include <glm/gtx/string_cast.hpp>
 #include "one_time_command_submitter.hpp"
 
@@ -21,17 +22,8 @@ namespace engine {
 struct ModelMesh {
   Mesh mesh;
   glm::mat4 meshMatrix;
-
-  //float4 baseColorFactor;             // Base color tint/multiplier
-  float metallicFactor;               // Metallic property multiplier
-  float roughnessFactor;              // Surface roughness multiplier
-  int baseColorTextureSet;            // Texture binding index for base color (-1 = none)
-  int physicalDescriptorTextureSet;   // Texture binding for metallic/roughness
-  int normalTextureSet;               // Texture binding for normal maps
-  int occlusionTextureSet;            // Texture binding for ambient occlusion
-  int emissiveTextureSet;             // Texture binding for emissive maps
-  float alphaMask;                    // Alpha masking enable flag
-  float alphaMaskCutoff;              // Alpha cutoff threshold
+  int materialIndex;
+  Material material;
 };
 
 class Model {
@@ -67,6 +59,7 @@ class Model {
   std::vector<std::unique_ptr<engine::Buffer>> _vertexBuffers;
   std::vector<std::unique_ptr<engine::Buffer>> _indexBuffers;
 
+  /*
   struct Material {
     //float4 baseColorFactor;             // Base color tint/multiplier
     float metallicFactor;               // Metallic property multiplier
@@ -79,6 +72,7 @@ class Model {
     float alphaMask;                    // Alpha masking enable flag
     float alphaMaskCutoff;              // Alpha cutoff threshold
   };
+  */
 
   struct ModelComponent {
     uint32_t vertexCount;

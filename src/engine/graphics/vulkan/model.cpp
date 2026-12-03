@@ -32,19 +32,9 @@ Model::Model(vk::Device device, vk::PhysicalDevice physicalDevice, engine::OneTi
       component.indexBufferIndex = _indexBuffers.size() - 1;
       component.indexCount = indexCount;
     }
-    Material material;
-    material.baseColorTextureSet = modelMesh.baseColorTextureSet;
-    component.material = material;
+    component.material = modelMesh.material;
     component.meshMatrix = modelMesh.meshMatrix;
     _components.push_back(component);
-    
-    /*
-    _components.emplace_back(
-      createVertexBuffer(commandSubmitter, mesh.Vertices),
-      mesh.Vertices.size(),
-
-    );
-    */
     
   }
 }

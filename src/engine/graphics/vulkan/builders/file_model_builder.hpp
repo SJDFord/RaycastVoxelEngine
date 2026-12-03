@@ -4,6 +4,7 @@
 #include "../model.hpp"
 #include "../image.hpp"
 #include "../image_registry.hpp"
+#include "../material_registry.hpp"
 #include <map>
 #include "vulkan/vulkan.hpp"
 #include "file_image_builder.hpp"
@@ -52,7 +53,7 @@ class FileModelBuilder {
   FileModelBuilder(const FileModelBuilder&) = delete;
   FileModelBuilder& operator=(const FileModelBuilder&) = delete;
 
-  std::unique_ptr<engine::Model> build(OneTimeCommandSubmitter& oneTimeCommandSubmitter, std::string filePath, ImageRegistry& imageRegistry);
+  std::unique_ptr<engine::Model> build(OneTimeCommandSubmitter& oneTimeCommandSubmitter, std::string filePath, ImageRegistry& imageRegistry, MaterialRegistry& materialRegistry);
 
  private:
   const vk::Device& _device;
@@ -62,6 +63,7 @@ class FileModelBuilder {
   int _imageIndex = 0;
 
 
+  Material createMaterial(const fastgltf::Asset& asset, const fastgltf::Material& gltfMaterial, std::map<int, int>& gltfImageToImageMap);
   std::vector<ModelMesh> createMeshes(const fastgltf::Asset& asset, fastgltf::math::fmat4x4 nodeMatrix, const fastgltf::Mesh& mesh, OneTimeCommandSubmitter& oneTimeCommandSubmitter);
   ModelMesh createMesh(const fastgltf::Asset& asset, fastgltf::math::fmat4x4 nodeMatrix, const fastgltf::Mesh& mesh, const fastgltf::Primitive& primitive, OneTimeCommandSubmitter& oneTimeCommandSubmitter);
   int createImage(const fastgltf::Asset& asset, const fastgltf::Image& image, OneTimeCommandSubmitter& oneTimeCommandSubmitter, ImageRegistry& imageRegistry);

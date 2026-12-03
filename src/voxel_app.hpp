@@ -15,6 +15,8 @@
 #include <imgui/imgui_impl_glfw.h>
 #include <imgui/imgui_impl_vulkan.h>
 
+#include "./engine/graphics/vulkan/material_registry.hpp"
+
 // std
 #include <memory>
 #include <vector>
@@ -73,7 +75,7 @@ class VoxelApp {
   // note: order of declarations matters
   vk::DescriptorPool _globalPool;
   vk::DescriptorPool _skyboxPool;
-
+  engine::MaterialRegistry _materialRegistry{100};
   engine::ImageRegistry _imageRegistry{MAX_TEXTURE_COUNT};
   engine::ImageRegistry _skyboxImageRegistry{1};
   //std::vector<std::shared_ptr<engine::Image>> globalImages;
