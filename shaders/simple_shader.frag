@@ -91,7 +91,12 @@ void main() {
   vec2 texCoord2d = vec2(fragTexCoord.x, fragTexCoord.y);
   //outColor = texture(texSampler, texCoord2d);
 
+  vec4 missingTextureColor = vec4(1.0f, 0.01f, 0.58f, 1.0f);
   //outColor = vec4(0.5f);
-	outColor = texture(sampler2D(textures[push.baseColorTextureSet], samp), texCoord2d);
-  //outColor = texture(sampler2D(textures[perModel.textureIndex], texSampler), texCoord2d)
+  if (push.baseColorTextureSet >= 0) {
+    outColor = texture(sampler2D(textures[push.baseColorTextureSet], samp), texCoord2d);
+  } else {
+    outColor = missingTextureColor;
+  }
+	//outColor = texture(sampler2D(textures[perModel.textureIndex], texSampler), texCoord2d)
 }

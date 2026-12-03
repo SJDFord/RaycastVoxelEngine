@@ -48,40 +48,81 @@ std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& 
     }
 
     fastgltf::Asset& asset = assetResult.get();
-    // TODO: Mesh to image index mapping needed
-    std::map<int, int> materialToImageMap = {};
-    for (uint32_t i = 0; i < asset.materials.size(); i++) {
-      auto& material = asset.materials[i];
-      if (material.pbrData.baseColorTexture.has_value()) {
-        auto& textureInfo = material.pbrData.baseColorTexture.value();
-        auto textureIndex = textureInfo.textureIndex;
-        auto &texture = asset.textures[textureIndex];
-        if (texture.imageIndex.has_value()) {
-          materialToImageMap[i] = texture.imageIndex.value();
-          std::println("Model {}: Mapped material index {} to model image index {}", _modelName, i, texture.imageIndex.value());
-        }
-
-        //std::println("Model {}: Material: {} Texture Index: {}", _modelName, material.name, textureIndex);
-      }
-    }
-
     std::map<int, int> imageToEngineImageMap;
     for (uint32_t i = 0; i < asset.images.size(); i++) {
       auto& image = asset.images[i];
-      //std::println("Processing image {}", i);
-      /*
-      if (filePath.contains("Sponza") && i > 10) {
-        continue;
-      }
-      */
-
-      //int engineImageIndex = 19;
       auto engineImageIndex = createImage(asset, image, oneTimeCommandSubmitter, imageRegistry);
       if (engineImageIndex < 0) {
         continue;
       }
       imageToEngineImageMap[i] = engineImageIndex;
       std::println("Model {}: Created engine image at index {} for model image index {}", _modelName, engineImageIndex, i);
+    }
+
+    /*
+    //float4 baseColorFactor;             // Base color tint/multiplier
+    float metallicFactor;               // Metallic property multiplier
+    float roughnessFactor;              // Surface roughness multiplier
+    float alphaMask;                    // Alpha masking enable flag
+    float alphaMaskCutoff;              // Alpha cutoff threshold
+    */
+
+    // TODO: Build and populate a 'Material Registry' and just have the model mesh reference a material ID instead, otherwise we end up with a lot of redundant info
+    std::map<int, int> materialToNormalImageMap = {};
+    std::map<int, int> materialToOcclusionImageMap = {};
+    std::map<int, int> materialToEmissiveImageMap = {};
+    std::map<int, int> materialToBaseColourImageMap = {};
+    std::map<int, int> materialToPhysicalDescriptorImageMap = {};
+    for (uint32_t i = 0; i < asset.materials.size(); i++) {
+      auto& material = asset.materials[i];
+
+      if (material.normalTexture.has_value()) {
+        auto& textureInfo = material.normalTexture.value();
+        auto textureIndex = textureInfo.textureIndex;
+        auto &texture = asset.textures[textureIndex];
+        if (texture.imageIndex.has_value()) {
+          materialToNormalImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
+        } 
+      }
+
+      if (material.occlusionTexture.has_value()) {
+        auto& textureInfo = material.occlusionTexture.value();
+        auto textureIndex = textureInfo.textureIndex;
+        auto &texture = asset.textures[textureIndex];
+        if (texture.imageIndex.has_value()) {
+          materialToOcclusionImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
+        }
+      }
+
+      if (material.emissiveTexture.has_value()) {
+        auto& textureInfo = material.emissiveTexture.value();
+        auto textureIndex = textureInfo.textureIndex;
+        auto &texture = asset.textures[textureIndex];
+        if (texture.imageIndex.has_value()) {
+          materialToEmissiveImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
+        }
+      }
+
+      auto& pbrData = material.pbrData;
+      if (pbrData.baseColorTexture.has_value()) {
+        auto& textureInfo = pbrData.baseColorTexture.value();
+        auto textureIndex = textureInfo.textureIndex;
+        auto &texture = asset.textures[textureIndex];
+        if (texture.imageIndex.has_value()) {
+          materialToBaseColourImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
+          std::println("Model {}: Mapped material index {} to base texture image index {}", _modelName, i, texture.imageIndex.value());
+        }
+      }
+
+      if (pbrData.metallicRoughnessTexture.has_value()) {
+        auto& textureInfo = pbrData.metallicRoughnessTexture.value();
+        auto textureIndex = textureInfo.textureIndex;
+        auto &texture = asset.textures[textureIndex];
+        if (texture.imageIndex.has_value()) {
+          materialToPhysicalDescriptorImageMap[i] = imageToEngineImageMap[texture.imageIndex.value()];
+          std::println("Model {}: Mapped material index {} to physical roughness texture image index {}", _modelName, i, texture.imageIndex.value());
+        }
+      }
     }
 
     auto initialSceneIndex = asset.defaultScene.value_or(0);
@@ -124,10 +165,11 @@ std::unique_ptr<engine::Model> FileModelBuilder::build(OneTimeCommandSubmitter& 
         }
 
         auto modelMaterialIndex = modelMesh.baseColorTextureSet;
-        auto modelImageIndex = materialToImageMap[modelMaterialIndex];
-        auto engineImageIndex = imageToEngineImageMap[modelImageIndex];
-        
-        modelMesh.baseColorTextureSet = engineImageIndex;
+        modelMesh.normalTextureSet = materialToNormalImageMap.contains(modelMaterialIndex) ? materialToNormalImageMap[modelMaterialIndex] : -1;
+        modelMesh.occlusionTextureSet = materialToOcclusionImageMap.contains(modelMaterialIndex) ? materialToOcclusionImageMap[modelMaterialIndex] : -1;
+        modelMesh.emissiveTextureSet = materialToEmissiveImageMap.contains(modelMaterialIndex) ? materialToEmissiveImageMap[modelMaterialIndex] : -1;
+        modelMesh.baseColorTextureSet = materialToBaseColourImageMap.contains(modelMaterialIndex) ? materialToBaseColourImageMap[modelMaterialIndex] : -1;
+        modelMesh.physicalDescriptorTextureSet = materialToPhysicalDescriptorImageMap.contains(modelMaterialIndex) ? materialToPhysicalDescriptorImageMap[modelMaterialIndex] : -1;
         flattenedMeshes.push_back(modelMesh);
       }
     }
