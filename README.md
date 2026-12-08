@@ -1,5 +1,5 @@
 # Raycast Voxel Engine
-Experiement for learning Vulkan and eventually creating a raytraced voxel engine
+Experiment for learning Vulkan and eventually creating a raytraced voxel engine
 
 Project structure and initial code taken from https://github.com/blurrypiano/littleVulkanEngine
 
